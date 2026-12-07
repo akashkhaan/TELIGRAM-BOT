@@ -3,14 +3,11 @@ import {
   ArrowUp,
   FileCode2,
   Film,
-  Globe,
   Link2,
   Loader2,
   Mic,
   Package,
   Paperclip,
-  Smartphone,
-  Sparkles,
   Square,
   X,
 } from "lucide-react";
@@ -40,8 +37,8 @@ export function ChatInput({
   onVoice: () => void;
 }) {
   const [value, setValue] = useState("");
-  const [imageMode, setImageMode] = useState(false);
-  const [target, setTarget] = useState<"web" | "android">("web");
+  const imageMode = false;
+  const target = "web" as const;
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [progress, setProgress] = useState<Progress[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -166,32 +163,6 @@ export function ChatInput({
       )}
 
 
-      <div className="mb-2 flex items-center gap-1.5 px-1">
-        <span className="text-[10px] uppercase tracking-wide text-muted-foreground">Build:</span>
-        <button
-          onClick={() => setTarget("web")}
-          aria-pressed={target === "web"}
-          className={`flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] transition ${
-            target === "web"
-              ? "bg-brand-gradient border-transparent text-primary-foreground"
-              : "border-border/70 text-muted-foreground hover:text-primary"
-          }`}
-        >
-          <Globe className="size-3" /> Web
-        </button>
-        <button
-          onClick={() => setTarget("android")}
-          aria-pressed={target === "android"}
-          className={`flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] transition ${
-            target === "android"
-              ? "bg-brand-gradient border-transparent text-primary-foreground"
-              : "border-border/70 text-muted-foreground hover:text-primary"
-          }`}
-        >
-          <Smartphone className="size-3" /> Android App
-        </button>
-      </div>
-
       <div className="flex items-end gap-2">
         <input ref={fileRef} type="file" multiple hidden onChange={addFiles} />
         <button
@@ -200,19 +171,6 @@ export function ChatInput({
           aria-label="Attach a file"
         >
           <Paperclip className="size-4.5" />
-        </button>
-
-        <button
-          onClick={() => setImageMode((v) => !v)}
-          title="Image mode — photo banao ya edit karo"
-          aria-pressed={imageMode}
-          className={`flex size-10 shrink-0 items-center justify-center rounded-xl border transition ${
-            imageMode
-              ? "bg-brand-gradient border-transparent text-primary-foreground shadow-lg"
-              : "border-border/70 text-muted-foreground hover:bg-secondary hover:text-primary"
-          }`}
-        >
-          <Sparkles className="size-4.5" />
         </button>
 
         <button
