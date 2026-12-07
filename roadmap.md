@@ -1,0 +1,6 @@
+- [ ] Fix GitHub follow-up loops, stop chat-pasted tokens from leaking, and make repo access use the selected repo and Settings token.
+- [x] Add Web/Android build-target choice to chat requests and responses.
+- [x] Add spoken question-and-answer mode using the current chat and spoken replies.
+- [x] Turn app-download requests into a Play Store search handoff, with clear install confirmation limits.
+- [x] GitHub repo flow: paste repo link + token → PIXELGRAM reads the repo, fixes files and pushes the commit from chat.
+- [x] Make GitHub capability questions affirm the built-in repo workflow and clearly request the repo link/token instead of refusing.
