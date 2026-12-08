@@ -161,7 +161,7 @@ export function Playground({
   };
 
   return (
-    <div className="glass-strong flex h-full flex-col overflow-hidden rounded-2xl">
+    <div className="glass-strong pop-in flex h-full flex-col overflow-hidden rounded-2xl">
       <div className="flex flex-col gap-2 border-b border-border/60 px-3 py-2">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
           <div className="flex min-w-0 items-center gap-2">

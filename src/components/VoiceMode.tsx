@@ -110,7 +110,7 @@ export function VoiceMode({
           : "";
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col items-center justify-between overflow-hidden bg-background px-6 pb-10 pt-16">
+    <div className="pop-in fixed inset-0 z-[60] flex flex-col items-center justify-between overflow-hidden bg-background px-6 pb-10 pt-16">
       {/* Ambient glow backdrop */}
       <div
         aria-hidden

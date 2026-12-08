@@ -148,6 +148,7 @@ const SUGGESTIONS = [
 ];
 
 function Studio() {
+  const [autoType, setAutoType] = useState<{ id: number; text: string } | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([newConversation()]);
   const [activeId, setActiveId] = useState(() => "");
   const [settings, setSettings] = useState<Settings>(defaultSettings);
@@ -778,8 +779,10 @@ function Studio() {
                     {SUGGESTIONS.map((s) => (
                       <button
                         key={s.label}
-                        onClick={() => send(s.text, [], [])}
-                        className="glass glow-card flex items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-sm"
+                        onClick={() => setAutoType({ id: Date.now(), text: s.text })}
+                        disabled={busy}
+                        style={{ animationDelay: `${SUGGESTIONS.indexOf(s) * 90}ms` }}
+                        className="glass glow-card pop-in flex items-center gap-3 rounded-2xl px-3.5 py-3 text-left text-sm"
                       >
                         <span className="bg-brand-gradient flex size-9 shrink-0 items-center justify-center rounded-xl">
                           <s.icon className="size-4 text-primary-foreground" />
@@ -946,6 +949,7 @@ function Studio() {
                 busy={busy}
                 onStop={() => abortRef.current?.abort()}
                 onVoice={() => setVoiceOpen(true)}
+                autoType={autoType}
               />
             </div>
           </section>

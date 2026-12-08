@@ -11,7 +11,7 @@ import {
   Square,
   X,
 } from "lucide-react";
-import { useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { toast } from "sonner";
 import { extractUrls, fileToAttachment, prettySize, type Attachment } from "@/lib/ai";
 
@@ -22,6 +22,7 @@ export function ChatInput({
   busy,
   onStop,
   onVoice,
+  autoType,
 }: {
   onSend: (
     text: string,
@@ -35,6 +36,8 @@ export function ChatInput({
   onStop: () => void;
   /** Mic button — pura ChatGPT-jaisa voice mode kholta hai. */
   onVoice: () => void;
+  /** Option button dabane par yeh text box me khud type hota hai aur phir bhej diya jata hai. */
+  autoType?: { id: number; text: string } | null;
 }) {
   const [value, setValue] = useState("");
   const imageMode = false;
@@ -85,6 +88,40 @@ export function ChatInput({
     setAttachments([]);
   };
 
+  const areaRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = areaRef.current;
+    if (el && typing) el.scrollTop = el.scrollHeight;
+  });
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
+  const [typing, setTyping] = useState(false);
+
+  useEffect(() => {
+    if (!autoType) return;
+    const full = autoType.text;
+    let i = 0;
+    let done: ReturnType<typeof setTimeout> | undefined;
+    setTyping(true);
+    setValue("");
+    const timer = setInterval(() => {
+      i = Math.min(full.length, i + 2);
+      setValue(full.slice(0, i));
+      if (i >= full.length) {
+        clearInterval(timer);
+        done = setTimeout(() => {
+          setTyping(false);
+          submitRef.current(false, full);
+        }, 320);
+      }
+    }, 18);
+    return () => {
+      clearInterval(timer);
+      if (done) clearTimeout(done);
+      setTyping(false);
+    };
+  }, [autoType]);
+
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
@@ -93,7 +130,7 @@ export function ChatInput({
   };
 
   return (
-    <div className="glass-strong rounded-2xl p-2.5 transition duration-300 focus-within:border-primary/40 focus-within:shadow-[0_0_40px_-12px_var(--glow)]">
+    <div data-typing={typing} className="glass-strong type-box rounded-2xl p-2.5">
       {(attachments.length > 0 || links.length > 0 || loadingFiles) && (
         <div className="mb-2 flex flex-wrap gap-2 px-1">
           {attachments.map((a) => (
@@ -167,7 +204,7 @@ export function ChatInput({
         <input ref={fileRef} type="file" multiple hidden onChange={addFiles} />
         <button
           onClick={() => fileRef.current?.click()}
-          className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border/70 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+          className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-foreground/40 text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground"
           aria-label="Attach a file"
         >
           <Paperclip className="size-4.5" />
@@ -177,13 +214,15 @@ export function ChatInput({
           onClick={onVoice}
           title="Voice mode — ChatGPT jaisi awaaz me baat karo"
           aria-label="Voice mode kholo"
-          className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border/70 text-muted-foreground transition hover:bg-secondary hover:text-primary"
+          className="flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-foreground/40 text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground"
         >
           <Mic className="size-4.5" />
         </button>
 
         <textarea
+          ref={areaRef}
           value={value}
+          readOnly={typing}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={onKeyDown}
           rows={1}
@@ -204,7 +243,7 @@ export function ChatInput({
         ) : (
           <button
             onClick={() => submit()}
-            className="bg-brand-gradient flex size-10 shrink-0 items-center justify-center rounded-xl text-primary-foreground shadow-[0_10px_30px_-10px_var(--glow)] transition hover:opacity-90"
+            className={`bg-brand-gradient flex size-10 shrink-0 items-center justify-center rounded-xl border-2 border-foreground text-primary-foreground ${value.trim() ? "wiggle" : ""}`}
             aria-label="Send message"
           >
             <ArrowUp className="size-5" />

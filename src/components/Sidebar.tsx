@@ -38,8 +38,8 @@ export function Sidebar({
 }) {
   return (
     <aside
-      className={`glass-strong fixed inset-y-0 left-0 z-40 flex w-[280px] flex-col rounded-r-2xl transition-transform duration-300 lg:static lg:translate-x-0 lg:rounded-2xl ${
-        open ? "translate-x-0" : "-translate-x-full"
+      className={`glass-strong fixed inset-y-0 left-0 z-40 flex w-[280px] flex-col rounded-r-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1.25,0.36,1)] lg:static lg:translate-x-0 lg:rounded-2xl ${
+        open ? "translate-x-0" : "-translate-x-[calc(100%+12px)]"
       }`}
     >
       <div className="flex items-center justify-between px-4 py-4">

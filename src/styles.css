@@ -43,68 +43,56 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Unbounded", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
-  --radius: 1rem;
-  --background: oklch(0.13 0.04 282);
-  --foreground: oklch(0.97 0.006 260);
-  --surface: oklch(0.18 0.05 284);
-  --surface-2: oklch(0.23 0.06 286);
-  --card: oklch(0.18 0.05 284);
-  --card-foreground: oklch(0.97 0.006 260);
-  --popover: oklch(0.17 0.05 284);
-  --popover-foreground: oklch(0.97 0.006 260);
-  --primary: oklch(0.82 0.16 190);
-  --primary-foreground: oklch(0.14 0.05 276);
-  --secondary: oklch(0.26 0.06 286);
-  --secondary-foreground: oklch(0.95 0.006 260);
-  --muted: oklch(0.24 0.05 285);
-  --muted-foreground: oklch(0.74 0.03 270);
-  --accent: oklch(0.65 0.24 292);
-  --accent-foreground: oklch(0.97 0.01 290);
-  --accent-2: oklch(0.7 0.22 345);
-  --accent-2-foreground: oklch(0.15 0.05 345);
-  --destructive: oklch(0.65 0.21 22);
+  --radius: 0.85rem;
+  --background: oklch(0.09 0.004 120);
+  --foreground: oklch(0.97 0.012 110);
+  --surface: oklch(0.145 0.006 120);
+  --surface-2: oklch(0.2 0.008 120);
+  --card: oklch(0.145 0.006 120);
+  --card-foreground: oklch(0.97 0.012 110);
+  --popover: oklch(0.145 0.006 120);
+  --popover-foreground: oklch(0.97 0.012 110);
+  --primary: oklch(0.9 0.22 128);
+  --primary-foreground: oklch(0.12 0.02 128);
+  --secondary: oklch(0.22 0.008 120);
+  --secondary-foreground: oklch(0.96 0.01 110);
+  --muted: oklch(0.2 0.008 120);
+  --muted-foreground: oklch(0.76 0.02 115);
+  --accent: oklch(0.66 0.25 300);
+  --accent-foreground: oklch(0.98 0.01 300);
+  --accent-2: oklch(0.76 0.19 50);
+  --accent-2-foreground: oklch(0.14 0.03 50);
+  --destructive: oklch(0.66 0.23 22);
   --destructive-foreground: oklch(0.98 0.005 260);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.82 0.16 190);
-  --glow: oklch(0.82 0.16 190 / 40%);
-  --sidebar: oklch(0.15 0.045 283);
-  --sidebar-foreground: oklch(0.94 0.006 260);
-  --sidebar-primary: oklch(0.82 0.16 190);
-  --sidebar-primary-foreground: oklch(0.14 0.05 276);
-  --sidebar-accent: oklch(0.23 0.06 286);
-  --sidebar-accent-foreground: oklch(0.95 0.006 260);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.82 0.16 190);
+  --border: oklch(1 0 0 / 18%);
+  --input: oklch(1 0 0 / 20%);
+  --ring: oklch(0.9 0.22 128);
+  --glow: oklch(0.9 0.22 128 / 45%);
+  --sidebar: oklch(0.12 0.005 120);
+  --sidebar-foreground: oklch(0.95 0.01 110);
+  --sidebar-primary: oklch(0.9 0.22 128);
+  --sidebar-primary-foreground: oklch(0.12 0.02 128);
+  --sidebar-accent: oklch(0.2 0.008 120);
+  --sidebar-accent-foreground: oklch(0.96 0.01 110);
+  --sidebar-border: oklch(1 0 0 / 16%);
+  --sidebar-ring: oklch(0.9 0.22 128);
+  --ink: oklch(0.97 0.012 110 / 85%);
   --gradient-brand: linear-gradient(
-    115deg,
-    var(--primary) 0%,
-    var(--accent) 52%,
-    var(--accent-2) 100%
+    135deg,
+    var(--primary) 0 62%,
+    var(--accent-2) 62% 100%
   );
-  --gradient-aura: radial-gradient(
-      1100px 560px at 10% -12%,
-      color-mix(in oklab, var(--primary) 20%, transparent),
-      transparent 62%
-    ),
-    radial-gradient(
-      900px 520px at 94% 4%,
-      color-mix(in oklab, var(--accent) 22%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      1000px 600px at 50% 110%,
-      color-mix(in oklab, var(--accent-2) 14%, transparent),
-      transparent 65%
-    );
-  --shadow-float: 0 24px 60px -24px oklch(0 0 0 / 70%);
-  --shadow-glow: 0 0 40px -8px var(--glow);
+  --gradient-aura: linear-gradient(oklch(1 0 0 / 4.5%) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 4.5%) 1px, transparent 1px);
+  --shadow-float: 4px 4px 0 0 var(--accent);
+  --shadow-glow: 4px 4px 0 0 var(--primary);
+  --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @layer base {
@@ -115,6 +103,7 @@
   body {
     background-color: var(--color-background);
     background-image: var(--gradient-aura);
+    background-size: 34px 34px;
     background-attachment: fixed;
     color: var(--color-foreground);
     font-family: var(--font-sans);
@@ -141,37 +130,77 @@
     background: transparent;
   }
 
-  /* Starfield — tiny fixed dots over the aurora backdrop */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0.5;
-    background-image:
-      radial-gradient(1.2px 1.2px at 12% 22%, oklch(1 0 0 / 0.5) 50%, transparent 51%),
-      radial-gradient(1px 1px at 34% 68%, oklch(1 0 0 / 0.35) 50%, transparent 51%),
-      radial-gradient(1.4px 1.4px at 58% 14%, oklch(1 0 0 / 0.45) 50%, transparent 51%),
-      radial-gradient(1px 1px at 74% 48%, oklch(1 0 0 / 0.3) 50%, transparent 51%),
-      radial-gradient(1.2px 1.2px at 88% 78%, oklch(1 0 0 / 0.4) 50%, transparent 51%),
-      radial-gradient(1px 1px at 22% 88%, oklch(1 0 0 / 0.3) 50%, transparent 51%);
+  textarea,
+  input {
+    caret-color: var(--primary);
+  }
+
+  /* Har button: dabao to dhanse, icon ghoome */
+  button,
+  [role="button"],
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button {
+    transition: transform 0.16s var(--bounce), box-shadow 0.16s ease, background-color 0.2s ease,
+      border-color 0.2s ease, color 0.2s ease;
+  }
+  button svg {
+    transition: transform 0.4s var(--bounce);
+  }
+  button:active:not(:disabled) {
+    transform: translate(2px, 3px) scale(0.93);
+  }
+  button:active:not(:disabled) svg {
+    transform: rotate(-24deg) scale(1.25);
+  }
+  @media (hover: hover) {
+    button:hover:not(:disabled) svg {
+      transform: rotate(10deg) scale(1.1);
+    }
   }
 }
 
 @utility glass {
-  background: color-mix(in oklab, var(--surface) 62%, transparent);
-  backdrop-filter: blur(18px) saturate(150%);
-  border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 9%, transparent);
+  background: var(--surface);
+  border: 2px solid color-mix(in oklab, var(--foreground) 26%, transparent);
+  box-shadow: 3px 3px 0 0 color-mix(in oklab, var(--foreground) 20%, transparent);
 }
 
 @utility glass-strong {
-  background: color-mix(in oklab, var(--surface) 88%, transparent);
-  backdrop-filter: blur(26px) saturate(160%);
-  border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
-  box-shadow: var(--shadow-float),
-    inset 0 1px 0 color-mix(in oklab, var(--foreground) 10%, transparent);
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-float);
+}
+
+/* Uchhal kar khulna — menu, settings, voice, preview */
+@utility pop-in {
+  animation: pop-in 0.5s var(--bounce) both;
+}
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.82) rotate(-2.5deg); }
+  60% { opacity: 1; transform: scale(1.03) rotate(0.6deg); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Likhte waqt box hara chamke */
+@utility type-box {
+  transition: box-shadow 0.25s var(--bounce), border-color 0.2s ease, transform 0.25s var(--bounce);
+  &:focus-within,
+  &[data-typing="true"] {
+    border-color: var(--primary);
+    box-shadow: 6px 6px 0 0 var(--primary);
+    transform: translate(-2px, -2px);
+  }
+}
+
+@utility wiggle {
+  animation: wiggle 0.7s ease-in-out infinite;
+}
+@keyframes wiggle {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: -9deg; }
+  75% { rotate: 9deg; }
 }
 
 @utility text-brand-gradient {
@@ -186,31 +215,25 @@
 }
 
 @utility hover-lift {
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease,
-    border-color 0.22s ease;
+  transition: transform 0.2s var(--bounce), box-shadow 0.2s ease, border-color 0.2s ease;
   &:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in oklab, var(--primary) 45%, transparent);
+    transform: translate(-2px, -2px);
+    border-color: var(--primary);
+    box-shadow: 5px 5px 0 0 var(--primary);
   }
 }
 
 @utility bubble-user {
   position: relative;
-  background: linear-gradient(
-    135deg,
-    color-mix(in oklab, var(--primary) 26%, var(--surface)),
-    color-mix(in oklab, var(--accent) 22%, var(--surface)) 60%,
-    color-mix(in oklab, var(--accent-2) 18%, var(--surface))
-  );
-  border: 1px solid color-mix(in oklab, var(--primary) 38%, transparent);
+  background: var(--surface-2);
+  border: 2px solid var(--primary);
   color: var(--foreground);
-  box-shadow: 0 10px 30px -18px var(--glow),
-    inset 0 1px 0 color-mix(in oklab, var(--foreground) 12%, transparent);
+  box-shadow: 4px 4px 0 0 var(--primary);
 }
 
 @utility ring-glow {
-  box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 40%, transparent),
-    0 0 40px -8px var(--glow);
+  border: 2px solid var(--primary);
+  box-shadow: 3px 3px 0 0 var(--primary);
 }
 
 @keyframes caret-blink {
@@ -245,7 +268,7 @@
   width: 0.4rem;
   height: 0.4rem;
   border-radius: 9999px;
-  background: hsl(var(--primary, 190 90% 60%));
+  background: var(--primary);
   animation: dot-pulse 1s ease-in-out infinite;
 }
 @keyframes dot-pulse {
@@ -319,7 +342,8 @@
   position: absolute;
   border-radius: 9999px;
   pointer-events: none;
-  filter: blur(72px);
+  opacity: 0.55;
+  filter: blur(90px);
   animation: aurora-drift 22s ease-in-out infinite alternate;
 }
 
@@ -331,7 +355,7 @@
 
 /* Message entrance */
 @utility msg-in {
-  animation: msg-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: msg-in 0.5s var(--bounce) both;
 }
 
 @keyframes msg-in {
@@ -388,11 +412,16 @@
 
 /* Shimmering border for highlighted cards */
 @utility glow-card {
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease,
-    border-color 0.25s ease;
+  transition: transform 0.2s var(--bounce), box-shadow 0.2s ease, border-color 0.2s ease;
+  &:nth-child(4n + 1):hover, &:nth-child(4n + 1):active { --pop: var(--primary); }
+  &:nth-child(4n + 2):hover, &:nth-child(4n + 2):active { --pop: var(--accent); }
+  &:nth-child(4n + 3):hover, &:nth-child(4n + 3):active { --pop: var(--accent-2); }
+  &:hover,
+  &:active {
+    border-color: var(--pop, var(--primary));
+    box-shadow: 6px 6px 0 0 var(--pop, var(--primary));
+  }
   &:hover {
-    transform: translateY(-3px);
-    border-color: color-mix(in oklab, var(--primary) 50%, transparent);
-    box-shadow: 0 14px 40px -16px var(--glow);
+    transform: translate(-3px, -3px) rotate(-1deg);
   }
 }

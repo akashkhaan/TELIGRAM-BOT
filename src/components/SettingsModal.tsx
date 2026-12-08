@@ -27,7 +27,7 @@ export function SettingsModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glass-strong max-w-lg border-border/60">
+      <DialogContent className="glass-strong data-[state=open]:pop-in max-w-lg border-border/60">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <KeyRound className="size-4 text-primary" /> API keys & model
