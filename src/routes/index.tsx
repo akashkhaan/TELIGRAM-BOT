@@ -688,7 +688,7 @@ function Studio() {
       />
 
       <main className="flex min-w-0 flex-1 flex-col gap-3">
-        <header className="glass-strong flex items-center justify-between rounded-2xl px-3 py-2.5">
+        <header className="glass-strong [--shadow-float:none] flex items-center justify-between rounded-2xl px-3 py-2.5">
           <div className="flex items-center gap-2">
             <button
               onClick={() => setSidebarOpen(true)}
@@ -823,11 +823,6 @@ function Studio() {
                             : "min-w-0 flex-1 rounded-2xl px-1 py-1"
                         }
                       >
-                        {m.role === "user" && m.target && (
-                          <span className="mb-1.5 inline-flex items-center gap-1 rounded-full bg-background/25 px-2 py-0.5 text-[10px] font-medium">
-                            {m.target === "android" ? "📱 Android App" : "🌐 Web"}
-                          </span>
-                        )}
                         {!!m.attachments?.length && (
                           <div className="mb-2 flex flex-wrap gap-2">
                             {m.attachments.map((a) =>

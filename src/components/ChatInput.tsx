@@ -130,7 +130,7 @@ export function ChatInput({
   };
 
   return (
-    <div data-typing={typing} className="glass-strong type-box rounded-2xl p-2.5">
+    <div data-typing={typing} className="glass-strong type-box rounded-2xl p-2.5 [--shadow-float:none]">
       {(attachments.length > 0 || links.length > 0 || loadingFiles) && (
         <div className="mb-2 flex flex-wrap gap-2 px-1">
           {attachments.map((a) => (
