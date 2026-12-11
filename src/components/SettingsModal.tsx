@@ -1,5 +1,6 @@
 import { KeyRound } from "lucide-react";
 import { MODELS, type Settings } from "@/lib/ai";
+import type { GithubUser } from "@/lib/github";
 import {
   Dialog,
   DialogContent,
@@ -16,11 +17,17 @@ export function SettingsModal({
   onOpenChange,
   settings,
   onChange,
+  githubUser,
+  onConnectGithub,
+  onDisconnectGithub,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   settings: Settings;
   onChange: (s: Settings) => void;
+  githubUser: GithubUser | null;
+  onConnectGithub: () => void;
+  onDisconnectGithub: () => void;
 }) {
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
     onChange({ ...settings, [key]: value });
@@ -33,8 +40,8 @@ export function SettingsModal({
             <KeyRound className="size-4 text-primary" /> API keys & model
           </DialogTitle>
           <DialogDescription>
-            PIXELGRAM AI is built in. GitHub token sirf is tab ke memory mein rahega, reload ke baad
-            dobara daalna hoga—use chat mein kabhi mat bhejna.
+            PIXELGRAM AI is built in. GitHub connection isi browser me save rehta hai; token
+            expire hone tak dobara connect nahi karna padega.
           </DialogDescription>
         </DialogHeader>
 
@@ -87,20 +94,20 @@ export function SettingsModal({
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="github">GitHub token (repo padhne + push ke liye)</Label>
-            <Input
-              id="github"
-              type="password"
-              placeholder="ghp_… ya github_pat_…"
-              value={settings.githubToken}
-              onChange={(e) => set("githubToken", e.target.value)}
-            />
-            <p className="text-[11px] text-muted-foreground">
-              Token me <code>Contents: Read and write</code> permission honi chahiye. Yahin token
-              daalo; chat me repo link aur exact change bhejo. PIXELGRAM files padhega aur commit se
-              pehle Push button dikhayega.
-            </p>
+          <div className="glass flex items-center justify-between gap-3 rounded-xl px-3 py-2.5">
+            <div className="min-w-0">
+              <p className="text-sm font-medium">GitHub</p>
+              <p className="truncate text-xs text-muted-foreground">
+                {githubUser ? `Connected: @${githubUser.login}` : "Connect nahi hai"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={githubUser ? onDisconnectGithub : onConnectGithub}
+              className="shrink-0 rounded-lg border border-border/70 px-3 py-1.5 text-xs font-semibold"
+            >
+              {githubUser ? "Disconnect" : "Connect"}
+            </button>
           </div>
 
           <div className="glass flex items-center justify-between rounded-xl px-3 py-2.5">

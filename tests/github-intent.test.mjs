@@ -2,9 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   containsGithubToken,
+  extractGithubToken,
+  clearGithubSession,
   findRecentGithubRepo,
+  loadGithubSession,
+  saveGithubSession,
   githubSetupReply,
   isGithubActionRequest,
+  isGithubConnectRequest,
   redactGithubTokens,
 } from "../src/lib/github.ts";
 
@@ -71,4 +76,58 @@ test("detects and redacts pasted GitHub tokens before they enter chat history", 
   const redacted = redactGithubTokens(sample);
   assert.equal(redacted, "please use [GitHub token removed] for this repo");
   assert.equal(containsGithubToken(redacted), false);
+});
+
+test("treats a Hinglish 'connect with my GitHub token, open the box' message as a connect request", () => {
+  assert.equal(
+    isGithubConnectRequest("GitHub token se connect ho jaye box kholo token deta hu"),
+    true,
+  );
+  assert.equal(isGithubConnectRequest("Mere github account se connect ho jao"), true);
+});
+
+test("does not open the connect box for a general question or unrelated message", () => {
+  assert.equal(isGithubConnectRequest("GitHub token kya hota hai?"), false);
+  assert.equal(isGithubConnectRequest("Ek login page bana do"), false);
+});
+
+test("pulls a pasted token out of a chat message so the app can connect with it", () => {
+  const token = `ghp_${"x".repeat(36)}`;
+  assert.equal(extractGithubToken(`ye lo token ${token} connect karo`), token);
+  assert.equal(extractGithubToken("koi token nahi"), null);
+});
+
+function memoryStore() {
+  const data = new Map();
+  return {
+    getItem: (k) => (data.has(k) ? data.get(k) : null),
+    setItem: (k, v) => void data.set(k, v),
+    removeItem: (k) => void data.delete(k),
+  };
+}
+
+test("a connected GitHub account is still connected after a page refresh", () => {
+  const store = memoryStore();
+  assert.equal(loadGithubSession(store), null);
+  saveGithubSession(store, "ghp_abc", { login: "akashkhaan", name: "Akash" });
+  // A refresh starts from the saved storage only.
+  assert.deepEqual(loadGithubSession(store), {
+    token: "ghp_abc",
+    user: { login: "akashkhaan", name: "Akash" },
+  });
+});
+
+test("an expired or disconnected GitHub connection is forgotten", () => {
+  const store = memoryStore();
+  saveGithubSession(store, "ghp_abc", { login: "akashkhaan", name: null });
+  clearGithubSession(store);
+  assert.equal(loadGithubSession(store), null);
+});
+
+test("damaged saved connection data is ignored instead of crashing", () => {
+  const store = memoryStore();
+  store.setItem("pixelgram.github", "{not json");
+  assert.equal(loadGithubSession(store), null);
+  store.setItem("pixelgram.github", JSON.stringify({ token: "", user: { login: "x" } }));
+  assert.equal(loadGithubSession(store), null);
 });

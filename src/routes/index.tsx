@@ -21,6 +21,7 @@ import { SettingsModal } from "@/components/SettingsModal";
 import { Sidebar } from "@/components/Sidebar";
 import { VoiceMode } from "@/components/VoiceMode";
 import { GithubPushBar } from "@/components/GithubPushBar";
+import { GithubConnectDialog } from "@/components/GithubConnectDialog";
 import {
   defaultSettings,
   generateImage,
@@ -36,10 +37,21 @@ import {
 import {
   extractCommitMessage,
   extractFileBlocks,
+  extractGithubToken,
+  fetchGithubUser,
+  clearGithubSession,
+  GITHUB_EXPIRED_REPLY,
+  GithubAuthError,
+  loadGithubSession,
+  saveGithubSession,
   fetchRepoContext,
   containsGithubToken,
   findRecentGithubRepo,
+  GITHUB_BOX_OPENED_REPLY,
+  githubConnectedReply,
   githubSetupReply,
+  isGithubConnectRequest,
+  type GithubUser,
   isGithubActionRequest,
   parseRepo,
   redactGithubTokens,
@@ -153,6 +165,8 @@ function Studio() {
   const [activeId, setActiveId] = useState(() => "");
   const [settings, setSettings] = useState<Settings>(defaultSettings);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [githubBoxOpen, setGithubBoxOpen] = useState(false);
+  const [githubUser, setGithubUser] = useState<GithubUser | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -179,11 +193,59 @@ function Studio() {
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  const activeIdRef = useRef("");
+  /** Token expire/revoke: connection hatao, chat me batao, token box kholo. */
+  const expireGithub = () => {
+    clearGithubSession(localStorage);
+    setSettings((current) => ({ ...current, githubToken: "" }));
+    setGithubUser(null);
+    setConversations((list) => {
+      const targetId = activeIdRef.current || list[0]?.id;
+      return list.map((c) =>
+        c.id === targetId
+          ? {
+              ...c,
+              messages: [
+                ...c.messages,
+                { id: uid(), role: "assistant" as const, content: GITHUB_EXPIRED_REPLY, createdAt: Date.now() },
+              ],
+              updatedAt: Date.now(),
+            }
+          : c,
+      );
+    });
+    setGithubBoxOpen(true);
+  };
+  const connectGithub = (token: string, user: GithubUser) => {
+    saveGithubSession(localStorage, token, user);
+    setSettings((current) => ({ ...current, githubToken: token }));
+    setGithubUser(user);
+  };
+
+  useEffect(() => {
+    // Pehle se connect hai to refresh par wahi connection wapas lao, phir token abhi bhi chalta hai ya nahi check karo.
+    const session = loadGithubSession(localStorage);
+    if (!session) return;
+    setSettings((current) => ({ ...current, githubToken: session.token }));
+    setGithubUser(session.user);
+    fetchGithubUser(session.token)
+      .then((user) => {
+        saveGithubSession(localStorage, session.token, user);
+        setGithubUser(user);
+      })
+      .catch((error) => {
+        // Sirf token reject hone par disconnect; net band ho to connection rehne do.
+        if (error instanceof GithubAuthError) expireGithub();
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     const savedSettings = localStorage.getItem("pixelgram.settings");
     if (savedSettings) {
       const restored = { ...defaultSettings, ...JSON.parse(savedSettings), githubToken: "" };
-      setSettings(restored);
+      // Saved GitHub connection ko settings restore se mitne mat do.
+      setSettings({ ...restored, githubToken: loadGithubSession(localStorage)?.token ?? "" });
       localStorage.setItem("pixelgram.settings", JSON.stringify(restored));
     }
     const savedChats = localStorage.getItem("pixelgram.chats");
@@ -200,7 +262,7 @@ function Studio() {
   }, []);
 
   useEffect(() => {
-    // Keep per-user GitHub credentials in memory only; never persist them in browser storage.
+    // GitHub token apni alag jagah save hota hai (pixelgram.github), settings ke sath nahi.
     localStorage.setItem("pixelgram.settings", JSON.stringify({ ...settings, githubToken: "" }));
   }, [settings]);
 
@@ -223,6 +285,7 @@ function Studio() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [active.messages]);
 
+  activeIdRef.current = active.id;
   const patchActive = (fn: (c: Conversation) => Conversation) =>
     setConversations((list) => list.map((c) => (c.id === active.id ? fn(c) : c)));
 
@@ -250,11 +313,12 @@ function Studio() {
     target: "web" | "android" = "web",
     viaVoice = false,
   ) => {
-    const tokenFound = containsGithubToken(
+    const pastedToken = extractGithubToken(
       [text, ...links, ...attachments.flatMap((attachment) => [attachment.name, attachment.text ?? ""])].join(
         "\n",
       ),
     );
+    const tokenFound = Boolean(pastedToken) || containsGithubToken(text);
     if (tokenFound) {
       const safeText = redactGithubTokens(text);
       const safeLinks = links.map(redactGithubTokens);
@@ -265,8 +329,16 @@ function Studio() {
         attachments: [attachment],
         createdAt: Date.now(),
       }).attachments?.[0] ?? attachment);
-      const warning =
-        "⚠️ GitHub token chat mein mila tha, isliye usse chat history se hata diya aur koi GitHub request nahi bheji. Screenshot/chat mein dikh chuka token abhi GitHub Settings → Developer settings → Personal access tokens mein revoke karo. Naya token sirf PIXELGRAM Settings → GitHub token field mein daalo—chat mein nahi. Phir repo URL aur exact change bhejo.";
+      // Chat me token aaya: chat se hata do, par usi se seedha connect kar do.
+      let warning: string;
+      try {
+        const user = await fetchGithubUser(pastedToken ?? "");
+        connectGithub(pastedToken ?? "", user);
+        warning = `${githubConnectedReply(user)}\n\nToken chat se hata diya hai. Connection isi browser me save hai, refresh par dobara connect nahi karna padega.`;
+      } catch (error) {
+        setGithubBoxOpen(true);
+        warning = `⚠️ Is token se connect nahi ho paya: ${(error as Error).message}\n\nToken chat se hata diya hai. Token ka box khol diya hai — sahi token wahan paste karke **Connect** dabao.`;
+      }
       patchActive((conversation) => ({
         ...conversation,
         title: conversation.messages.length === 0 ? safeText.slice(0, 40) : conversation.title,
@@ -320,16 +392,12 @@ function Studio() {
     // GitHub capability questions should use PIXELGRAM's built-in repo flow,
     // not fall through to a generic model refusal.
     const asksForGithubWork = isGithubActionRequest(text);
+    const asksToConnect = isGithubConnectRequest(text);
+    const hasGithubToken = Boolean(settings.githubToken.trim());
     const repoPath =
       parseRepo([text, ...links].join(" ")) ??
       (asksForGithubWork ? findRecentGithubRepo(active.messages) : null);
-    if (asksForGithubWork && !repoPath) {
-      const alreadyAsked = active.messages.some(
-        (message) =>
-          message.role === "assistant" &&
-          /Repo ka GitHub URL|repo ka link nahi mila/i.test(message.content),
-      );
-      const reply = githubSetupReply(Boolean(settings.githubToken.trim()), alreadyAsked);
+    const replyLocally = (reply: string) => {
       patchActive((c) => ({
         ...c,
         title: c.messages.length === 0 ? text.slice(0, 40) : c.title,
@@ -341,29 +409,34 @@ function Studio() {
         updatedAt: Date.now(),
       }));
       if (viaVoice) speak(reply);
+    };
+    // Token nahi hai aur GitHub ka kaam / connect manga → seedha token box kholo.
+    if (!hasGithubToken && (asksToConnect || asksForGithubWork || repoPath)) {
+      setGithubBoxOpen(true);
+      replyLocally(GITHUB_BOX_OPENED_REPLY);
+      return;
+    }
+    if (asksToConnect && !repoPath) {
+      replyLocally(
+        githubUser
+          ? `✅ GitHub pehle se connect hai — account: **@${githubUser.login}**. Repo ka link aur kya karna hai woh bhejo.`
+          : githubSetupReply(true, false),
+      );
+      return;
+    }
+    if (asksForGithubWork && !repoPath) {
+      const alreadyAsked = active.messages.some(
+        (message) =>
+          message.role === "assistant" &&
+          /Repo ka GitHub URL|repo ka link nahi mila/i.test(message.content),
+      );
+      replyLocally(githubSetupReply(true, alreadyAsked));
       return;
     }
 
     // GitHub repo flow: repo link + token → repo padho, fix karwao, push karwao.
     let repoBranch = "";
     if (repoPath) {
-      if (!settings.githubToken) {
-        patchActive((c) => ({
-          ...c,
-          messages: [
-            ...c.messages,
-            { id: uid(), role: "user", content: text, attachments, links, createdAt: Date.now() },
-            {
-              id: uid(),
-              role: "assistant",
-              content: `🔑 **${repoPath}** ka link mil gaya, par is tab ke liye GitHub token set nahi hai. Settings (⚙️) kholo → **GitHub token** field mein token daalo (\`Contents: Read and write\` permission chahiye), phir repo URL aur exact change dobara bhejo. Token chat mein mat bhejna.`,
-              createdAt: Date.now(),
-            },
-          ],
-          updatedAt: Date.now(),
-        }));
-        return;
-      }
       setLiveStatus("📂 Repo khoul raha hoon…");
       try {
         const ctx = await fetchRepoContext({
@@ -387,6 +460,19 @@ function Studio() {
           },
         ];
       } catch (error) {
+        if (error instanceof GithubAuthError) {
+          patchActive((c) => ({
+            ...c,
+            messages: [
+              ...c.messages,
+              { id: uid(), role: "user", content: text, attachments, links, createdAt: Date.now() },
+            ],
+            updatedAt: Date.now(),
+          }));
+          expireGithub();
+          if (viaVoice) speak(GITHUB_EXPIRED_REPLY);
+          return;
+        }
         patchActive((c) => ({
           ...c,
           messages: [
@@ -908,7 +994,8 @@ function Studio() {
                           <GithubPushBar
                             repo={pushTargets[m.id]!.repo}
                             branch={pushTargets[m.id]!.branch}
-                            token={pushTargets[m.id]!.token}
+                            token={settings.githubToken || pushTargets[m.id]!.token}
+                            onAuthExpired={expireGithub}
                             files={pushTargets[m.id]!.files}
                             commitMessage={pushTargets[m.id]!.commitMessage}
                             busy={busy}
@@ -974,11 +1061,36 @@ function Studio() {
         </div>
       </main>
 
+      <GithubConnectDialog
+        open={githubBoxOpen}
+        onOpenChange={setGithubBoxOpen}
+        onConnected={(token, user) => {
+          connectGithub(token, user);
+          patchActive((c) => ({
+            ...c,
+            messages: [
+              ...c.messages,
+              { id: uid(), role: "assistant", content: githubConnectedReply(user), createdAt: Date.now() },
+            ],
+            updatedAt: Date.now(),
+          }));
+        }}
+      />
       <SettingsModal
         open={settingsOpen}
         onOpenChange={setSettingsOpen}
         settings={settings}
         onChange={setSettings}
+        githubUser={githubUser}
+        onConnectGithub={() => {
+          setSettingsOpen(false);
+          setGithubBoxOpen(true);
+        }}
+        onDisconnectGithub={() => {
+          clearGithubSession(localStorage);
+          setSettings((current) => ({ ...current, githubToken: "" }));
+          setGithubUser(null);
+        }}
       />
 
       {voiceOpen && (

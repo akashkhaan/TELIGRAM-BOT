@@ -13,6 +13,11 @@ export function containsGithubToken(value: string): boolean {
   return new RegExp(GITHUB_TOKEN_PATTERN, "i").test(value);
 }
 
+/** Returns the first GitHub token in the text so the app can connect with it. */
+export function extractGithubToken(value: string): string | null {
+  return new RegExp(GITHUB_TOKEN_PATTERN, "i").exec(value)?.[0] ?? null;
+}
+
 /** Removes GitHub access tokens before chat content is displayed, sent, or saved. */
 export function redactGithubTokens(value: string): string {
   return value.replace(new RegExp(GITHUB_TOKEN_PATTERN, "gi"), "[GitHub token removed]");
@@ -29,9 +34,73 @@ export function isGithubActionRequest(text: string): boolean {
   return mentionsGithub && asksForWork;
 }
 
+/** Detects "GitHub se connect ho jao / token deta hu / box kholo" style requests. */
+export function isGithubConnectRequest(text: string): boolean {
+  const mentionsGithub = /\b(?:github|git[\s-]?hub)\b/i.test(text);
+  const asksToConnect =
+    /\b(?:connect\w*|token|login|log\s?in|sign\s?in|jod\w*|jud\w*|box)\b/i.test(text);
+  const justAsking = /\b(?:what\s+is|what's|kya\s+(?:hai|hota|hoti))\b/i.test(text);
+  return mentionsGithub && asksToConnect && !justAsking;
+}
+
+export type GithubUser = { login: string; name: string | null };
+
+/** Token verify karke GitHub account ka naam lata hai. */
+export async function fetchGithubUser(token: string): Promise<GithubUser> {
+  const user = await gh<{ login: string; name?: string | null }>("/user", token);
+  return { login: user.login, name: user.name ?? null };
+}
+
+export function githubConnectedReply(user: GithubUser): string {
+  const who = user.name ? `**${user.name}** (@${user.login})` : `**@${user.login}**`;
+  return `✅ GitHub connect ho gaya — account: ${who}.\n\nAb repo ka link (\`https://github.com/owner/repo\`) aur kya karna hai woh bhejo. Main files padh kar change tayyar karunga aur Push button se seedha repo me daal dunga.`;
+}
+
+export const GITHUB_BOX_OPENED_REPLY =
+  "🔑 GitHub token ka box khol diya hai. Usme token paste karo aur **Connect** dabao — connect hote hi main aapka account naam bata dunga.";
+
 type GhRepo = { full_name: string; default_branch: string; description?: string };
 type GhTree = { tree: { path: string; type: string; size?: number }[]; truncated?: boolean };
 type GhContent = { content?: string; encoding?: string; name?: string; type?: string };
+
+/** GitHub ne token reject kiya (401) — token galat hai ya expire ho gaya. */
+export class GithubAuthError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "GithubAuthError";
+  }
+}
+
+export const GITHUB_EXPIRED_REPLY =
+  "⚠️ Aapka GitHub token expire ho gaya hai. Naye token se dobara connect kare — token ka box khol diya hai, naya token paste karke **Connect** dabao.";
+
+const GITHUB_SESSION_KEY = "pixelgram.github";
+type KeyValueStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+/** Connect hone ke baad token + account isi browser me save — refresh par dobara connect nahi karna padta. */
+export function saveGithubSession(store: KeyValueStore, token: string, user: GithubUser): void {
+  store.setItem(GITHUB_SESSION_KEY, JSON.stringify({ token, user }));
+}
+
+export function loadGithubSession(store: KeyValueStore): { token: string; user: GithubUser } | null {
+  try {
+    const raw = store.getItem(GITHUB_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { token?: unknown; user?: { login?: unknown; name?: unknown } };
+    if (typeof parsed.token !== "string" || !parsed.token.trim()) return null;
+    if (typeof parsed.user?.login !== "string") return null;
+    return {
+      token: parsed.token,
+      user: { login: parsed.user.login, name: typeof parsed.user.name === "string" ? parsed.user.name : null },
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function clearGithubSession(store: KeyValueStore): void {
+  store.removeItem(GITHUB_SESSION_KEY);
+}
 
 async function gh<T>(path: string, token: string, init?: RequestInit): Promise<T> {
   const res = await fetch(API + path, {
@@ -51,7 +120,7 @@ async function gh<T>(path: string, token: string, init?: RequestInit): Promise<T
       /* non-JSON error body */
     }
     if (res.status === 401)
-      throw new Error("GitHub token invalid ya expire ho gaya (401). Naya token banao.");
+      throw new GithubAuthError("GitHub token invalid ya expire ho gaya (401). Naya token banao.");
     if (res.status === 403)
       throw new Error(
         `GitHub ne access mana kiya (403). ${detail} Token me 'Contents: Read and write' permission aur us repo ka access check karo.`,
@@ -87,7 +156,7 @@ export function findRecentGithubRepo(
 
 export function githubSetupReply(hasToken: boolean, alreadyAsked: boolean): string {
   if (alreadyAsked) {
-    return "Repo URL aur exact change abhi nahi mila. `https://github.com/owner/repo` ke saath kya add/fix karna hai bhejo. Token sirf Settings → GitHub token mein rakho, chat mein nahi.";
+    return "Abhi tak repo ka link nahi mila. `https://github.com/owner/repo` ke saath kya add/fix karna hai bhejo. Token sirf Settings → GitHub token mein rakho, chat mein nahi.";
   }
   return hasToken
     ? "Haan, PIXELGRAM repo ki files padhkar real changes tayyar karega. GitHub repo URL (`https://github.com/owner/repo`) aur exact change bhejo; token isi tab ke Settings → GitHub token mein rakho, chat mein nahi. Changes ke baad repo par commit karne ke liye Push button milega."

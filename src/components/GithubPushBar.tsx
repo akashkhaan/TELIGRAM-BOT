@@ -1,7 +1,7 @@
 import { CheckCircle2, ExternalLink, Loader2, Upload, XCircle } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { pushFiles, type PushFile } from "@/lib/github";
+import { GithubAuthError, pushFiles, type PushFile } from "@/lib/github";
 
 export function GithubPushBar({
   repo,
@@ -12,6 +12,7 @@ export function GithubPushBar({
   busy,
   pushed,
   onPushed,
+  onAuthExpired,
 }: {
   repo: string;
   branch: string;
@@ -21,6 +22,7 @@ export function GithubPushBar({
   busy: boolean;
   pushed?: { url: string; branch: string } | undefined;
   onPushed: (info: { url: string; branch: string }) => void;
+  onAuthExpired?: () => void;
 }) {
   const [state, setState] = useState<"idle" | "pushing" | "error">("idle");
   const [error, setError] = useState("");
@@ -59,6 +61,7 @@ export function GithubPushBar({
       toast.success(`GitHub par push ho gaya (${info.branch})`);
       setState("idle");
     } catch (e) {
+      if (e instanceof GithubAuthError) onAuthExpired?.();
       setError((e as Error).message);
       setState("error");
     }
