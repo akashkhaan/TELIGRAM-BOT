@@ -225,18 +225,38 @@ function Studio() {
   useEffect(() => {
     // Pehle se connect hai to refresh par wahi connection wapas lao, phir token abhi bhi chalta hai ya nahi check karo.
     const session = loadGithubSession(localStorage);
-    if (!session) return;
-    setSettings((current) => ({ ...current, githubToken: session.token }));
-    setGithubUser(session.user);
-    fetchGithubUser(session.token)
-      .then((user) => {
-        saveGithubSession(localStorage, session.token, user);
-        setGithubUser(user);
-      })
-      .catch((error) => {
-        // Sirf token reject hone par disconnect; net band ho to connection rehne do.
-        if (error instanceof GithubAuthError) expireGithub();
-      });
+    if (session) {
+      setSettings((current) => ({ ...current, githubToken: session.token }));
+      setGithubUser(session.user);
+    }
+    let lastCheck = 0;
+    const verify = () => {
+      const saved = loadGithubSession(localStorage);
+      if (!saved || Date.now() - lastCheck < 60_000) return;
+      lastCheck = Date.now();
+      fetchGithubUser(saved.token)
+        .then((user) => {
+          if (loadGithubSession(localStorage)?.token !== saved.token) return;
+          saveGithubSession(localStorage, saved.token, user);
+          setGithubUser(user);
+        })
+        .catch((error) => {
+          // Sirf token reject hone par disconnect; net band ho to connection rehne do.
+          if (error instanceof GithubAuthError && loadGithubSession(localStorage)?.token === saved.token)
+            expireGithub();
+        });
+    };
+    verify();
+    // Page khula rahe aur token beech me expire ho jaye: app par wapas aate hi check karo.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") verify();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", verify);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", verify);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

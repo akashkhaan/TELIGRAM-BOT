@@ -156,10 +156,10 @@ export function findRecentGithubRepo(
 
 export function githubSetupReply(hasToken: boolean, alreadyAsked: boolean): string {
   if (alreadyAsked) {
-    return "Abhi tak repo ka link nahi mila. `https://github.com/owner/repo` ke saath kya add/fix karna hai bhejo. Token sirf Settings → GitHub token mein rakho, chat mein nahi.";
+    return "Abhi tak repo ka link nahi mila. `https://github.com/owner/repo` ke saath kya add/fix karna hai bhejo.";
   }
   return hasToken
-    ? "Haan, PIXELGRAM repo ki files padhkar real changes tayyar karega. GitHub repo URL (`https://github.com/owner/repo`) aur exact change bhejo; token isi tab ke Settings → GitHub token mein rakho, chat mein nahi. Changes ke baad repo par commit karne ke liye Push button milega."
+    ? "Haan, PIXELGRAM repo ki files padhkar real changes tayyar karega. GitHub repo URL (`https://github.com/owner/repo`) aur exact change bhejo. GitHub pehle se connect hai, dobara token nahi dena. Changes ke baad repo par commit karne ke liye Push button milega."
     : "Haan, PIXELGRAM repo ki files padhkar real changes tayyar karega. Pehle Settings → GitHub token mein token daalo—chat mein mat bhejo. Phir GitHub repo URL (`https://github.com/owner/repo`) aur exact change bhejo; changes ke baad repo par commit karne ke liye Push button milega.";
 }
 
